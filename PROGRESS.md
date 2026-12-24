@@ -39,8 +39,8 @@
 - [x] 交付 1 数据集：dataset/*.csv + 数据说明.md，已发
 - [x] 交付 2 网页：docs/，已发
 - [x] 交付 3 十个故事：report/，已发
-- [x] 交付 4 报告：report/
-- [x] 交付 5 晨报：report/
+- [x] 交付 4 报告：report/方法与局限.md
+- [x] 交付 5 晨报（内容并入 README.md）
 - 网页调用累计 42 次
 - 数字以 work/final_numbers.json、work/stats.json、docs/summary.json 为准
 - 变更 5：补南史北史后，数据集、网页（第 2 版）、故事和报告都已换成新数字（7905 件）
