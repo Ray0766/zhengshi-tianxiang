@@ -2,8 +2,10 @@
 
 用现代天文计算，逐条核对二十四史里的日食和行星记录：哪些真的发生过，哪些抄错了日期，哪些当时根本看不见，哪些算不出来；再检验“没发生”的记录是否集中在皇帝去世、大臣罢免前后。
 
+**[打开交互网页](https://ray0766.github.io/zhengshi-tianxiang/)**：按年代翻看全部天象，点开任何一件就重演当晚星空。
+
 <p>
-<img src="assets/phone.png" width="300" alt="手机上的网页：前 7 年春的荧惑守心，火星其实在角宿到翼宿一带">
+<a href="https://ray0766.github.io/zhengshi-tianxiang/"><img src="assets/phone.png" width="300" alt="手机上的网页：前 7 年春的荧惑守心，火星其实在角宿到翼宿一带"></a>
 </p>
 
 ## 结果
@@ -38,19 +40,23 @@
 | [`dataset/`](dataset) | 数据集 CSV、政治事件表、[字段说明](dataset/数据说明.md)。每条带原文、出处行号和链接 |
 | [`report/方法与局限.md`](report/方法与局限.md) | 查重、标准、随机对照、置换检验、自查和局限 |
 | [`report/十个故事.md`](report/十个故事.md) | 十个故事，每个附原文和计算 |
-| [`docs/`](docs) | 交互网页：时间轴、真假标记、点开重演当晚星空 |
+| [`docs/`](docs) | [交互网页](https://ray0766.github.io/zhengshi-tianxiang/)的源文件 |
 | [`CRITERIA.md`](CRITERIA.md) | 提取完成前写定的判定标准，以及之后 5 次变更和改前改后的数字 |
 | [`DECISIONS.md`](DECISIONS.md)、[`PROGRESS.md`](PROGRESS.md) | 取舍理由、进度日志 |
 | [`src/`](src) | 程序 |
 | [`work/`](work) | 中间结果：逐块提取 `ext/`、盲抽重提 `reext/`、三路唱反调审查 `adv/`、查重笔记 `lit_*.md` |
 
-## 在本地看网页
+## 看网页
+
+线上版：https://ray0766.github.io/zhengshi-tianxiang/
+
+也可以在本地打开：
 
 ```bash
 cd docs && python3 -m http.server 8000
 ```
 
-然后打开 `http://localhost:8000/#r137`，就是前 7 年春的荧惑守心。`#r` 后面的数字是网页编号，十个故事的编号见故事文档。页面要联网加载 astronomy-engine 和字体。
+然后打开 `http://localhost:8000/#r137`，就是前 7 年春的荧惑守心。`#r` 后面的数字是网页编号，十个故事的编号见故事文档里的链接。页面要联网加载 astronomy-engine 和字体。
 
 ## 重跑
 
@@ -73,5 +79,7 @@ python3 src/web_stars.py && python3 src/export_web.py && python3 src/summary.py 
 - 数据和文稿（其余全部）：[CC BY-SA 4.0](LICENSE-DATA.md)。来源各有署名要求，见该文件。
 
 ## In English
+
+[Interactive page](https://ray0766.github.io/zhengshi-tianxiang/) (in Chinese): browse all events by date and replay the sky for each one.
 
 A record-by-record check of solar eclipses and planetary observations in China's twenty-four dynastic histories against modern ephemerides: 9,616 quoted records, 7,905 distinct events. Of the 7,445 that can be judged, 83% match as dated, 8% match after a one-character correction, 3% happened but were not visible, and 6% cannot be reproduced. "Cannot be reproduced" does not mean forged. Permutation tests found no significant clustering of these around emperors' deaths or ministers' dismissals; the "Mars guarding the Heart" omen is the exception, as Huang Yi-long argued earlier. Extraction, classification and writing were done by AI and have not been reviewed by a historian of astronomy. Code is MIT; data and text are CC BY-SA 4.0.
