@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<title>正史天象核对</title>
+<meta name="claude:search" content="把中国二十四史里的日食和行星记录逐条用现代天文计算核对，标出吻合、当时看不见、改一字就吻合、没发生、无法判断五类。可以在时间轴上按年代挑记录，点开后重演那一晚的星空，拖动时刻、换日期，看原文说的和天上实际的差多少。深石青色星图风格，适合手机。也叫：历代日食考、荧惑守心、史书天象真假、古代星象星图。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3447;--deep:#0a2636;--pan:#17455c;--line:#2d6179;--ink:#eef5f1;--mut:#a9c8cd;--c0:#2fae94;--c1:#7a92f0;--c2:#cf921a;--c3:#f0502f;--c4:#7f98a0;--chalk:#e9f1ea}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.q{font-family:"Noto Serif SC","Songti SC",STSong,serif}h1{font-size:clamp(30px,7.4vw,50px);line-height:1.12;margin:0 0 10px;font-weight:700;text-wrap:balance}h2{font-size:clamp(22px,5vw,32px);line-height:1.25;margin:0 0 8px}p{margin:0 0 12px;max-width:42em}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}button{background:var(--pan);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{background:var(--chalk);color:#0a2636;border-color:var(--chalk)}
+:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}.mut{color:var(--mut)}.sm{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}a{color:var(--chalk)}
+.k{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font:700 13px/1 "Noto Serif SC","Songti SC",serif;color:#fff;flex:none}.k0{background:#1f8a75}.k1{background:#5a73d6}.k2{background:#a87410}.k3{background:#d63e20}.k4{background:#5f7880}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{padding-bottom:8px}#stage{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#cv{display:block;width:100%;height:min(94vw,560px);background:var(--deep);border-radius:12px;touch-action:pan-y}
+#card{display:flex;flex-direction:column;gap:12px}.q{background:var(--chalk);color:#12303f;border-radius:10px;padding:14px 16px;font-size:20px;line-height:1.7}.q small{display:block;font:13px/1.5 -apple-system,"PingFang SC",sans-serif;color:#3f5f6c;margin-top:6px;overflow-wrap:anywhere}
+#ver{display:flex;gap:12px;align-items:flex-start}#ver .k{width:46px;height:46px;font-size:26px;border-radius:9px}#ver b{font-size:19px;display:block;line-height:1.35}
+#ctl{display:grid;gap:10px}#ctl input[type=range]{width:100%;height:44px;accent-color:var(--chalk);margin:0}#now{font-variant-numeric:tabular-nums}
+@media(min-width:900px){#stage{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#cv{height:560px}}
+</style>
+<section class="band" id="top"><div class="in">
+<h1>史书里的天象，几成是真的</h1>
+<p id="lead">汉到明的正史记下了八千来件有日期的日食和行星天象。逐件用现代天文计算重演后，大多数当晚真能看见，少数日期抄错了，还有一批怎么算都没有发生过。</p>
+<div id="stage"><canvas id="cv" role="img" aria-label="所选记录当晚的星空重演"></canvas>
+<div id="card"><div id="ver"><span class="k k3">无</span><div><b id="vt">正在载入记录……</b><span class="mut sm" id="vd"></span></div></div>
+<div class="q" id="qt">绥和二年春，荧惑守心<small id="ql"></small></div>
+<div id="ctl"><div class="row" id="views"></div><div class="row" id="which" hidden></div>
+<label class="sm mut" for="tm" id="now">时刻</label><input type="range" id="tm" min="-720" max="720" step="5" value="0">
+<div class="row"><button id="dm">前一天</button><button id="dp">后一天</button><button id="play" aria-pressed="false">连放 60 天</button><button id="rst">回到当晚</button></div></div>
+<p class="sm" id="rd"></p><p class="sm mut" id="ex"></p></div></div>
+</div></section>
+<style>#st{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 10px;margin:0 -16px;padding-inline:16px}#st button{flex:none;width:min(66vw,250px);scroll-snap-align:start;text-align:start;padding:12px 14px;line-height:1.45;display:block}#st b{display:block;font-size:17px;font-family:"Noto Serif SC","Songti SC",serif}</style>
+<section class="band" style="background:var(--deep)"><div class="in"><h2>先看这十件</h2><div id="st"></div></div></section>
+<style>
+#bars{display:grid;gap:18px;margin:14px 0}#bars svg{display:block;width:100%;height:150px;touch-action:pan-y;cursor:pointer}#bars h3{font:600 15px/1.3 -apple-system,"PingFang SC",sans-serif;margin:0 0 4px}
+#leg button{padding:4px 10px;gap:7px;display:inline-flex;align-items:center;font-size:14px}#leg button[aria-pressed=false]{opacity:.5}#leg button[aria-pressed=true]{background:var(--pan);color:var(--ink);border-color:var(--chalk)}
+#flt select,#flt input{background:var(--pan);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;font-size:16px;max-width:100%}#flt input{flex:1 1 180px}
+#ls{list-style:none;margin:12px 0;padding:0;border-top:1px solid var(--line)}#ls button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;align-items:start}#ls .t{font-family:"Noto Serif SC","Songti SC",serif;font-size:17px;line-height:1.5}
+@media(min-width:900px){#ls{columns:2;column-gap:36px}#ls li{break-inside:avoid}}
+</style>
+<section class="band" id="tl"><div class="in"><h2>两千三百年，一根柱子五十年</h2>
+<p class="mut">点柱子看那五十年的记录；点下面的图例可以只看某几类。</p>
+<div class="row" id="mode"><button id="mn" aria-pressed="true">件数</button><button id="mp" aria-pressed="false">比例</button><span class="sm mut" id="pick">全部年代</span><button id="all" hidden>看全部年代</button></div>
+<div id="bars"><div><h3>日食</h3><svg id="b0" role="img" aria-label="各五十年日食记录的分类件数"></svg></div><div><h3>行星</h3><svg id="b1" role="img" aria-label="各五十年行星记录的分类件数"></svg></div></div>
+<div class="row" id="leg"></div>
+<div class="row" id="flt" style="margin-top:14px"><select id="fb" aria-label="史书"></select><select id="fy" aria-label="天象种类"><option value="">全部天象</option><option value="0">日食</option><option value="1">行星与恒星</option><option value="2">行星相犯相合</option><option value="3">月与行星</option><option value="4">三星以上相聚</option></select><input id="fs" type="search" placeholder="搜原文、年号、星名" aria-label="搜原文、年号、星名"></div>
+<p class="sm mut" id="cnt" aria-live="polite" style="margin-top:12px"></p><ul id="ls"></ul><button id="more">再看 40 条</button></div></section>
+<style>.cmp{display:grid;gap:14px;margin:14px 0 6px}.cmp>div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:10px;align-items:center}.cmp i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--c0)}.cmp i.r{background:var(--c4)}.cmp i.d{background:var(--c3)}.cmp .bx{display:grid;gap:3px}.cmp b{font-variant-numeric:tabular-nums;font-size:15px}.two{display:grid;gap:36px}@media(min-width:900px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.cmp .n{font-size:15px;line-height:1.35}</style>
+<section class="band" style="background:var(--deep)"><div class="in two"><div id="s1"></div><div id="s2"></div></div></section>
+<section class="band"><div class="in"><h2>怎么读这些标记</h2>
+<div id="how"></div>
+<p class="sm mut" id="src"></p></div></section>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),CL=['吻合','当时看不见','改一字就吻合','没发生','无法判断'],KZ=['合','隐','改','无','疑'],COL=['#2fae94','#7a92f0','#cf921a','#f0502f','#7f98a0'],
+BO=['日','水星','金星','火星','木星','土星','月'],AB=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Moon'],BC=['#ffe9a8','#cfd8d2','#fffbe6','#ff8a5c','#ffe0a3','#e6cf8a','#f3f6ea'],BR=[9,3,5,4,4.6,4,9],
+SITE=[['长安',34.27,108.95],['洛阳',34.7,112.45],['建康',32.05,118.78],['平城',40.09,113.3],['北京',39.91,116.4],['开封',34.79,114.31],['临安',30.25,120.17],['曲阜',35.6,116.99],['成都',30.66,104.07],['广州',23.13,113.26],['武威',37.93,102.64],['酒泉',39.74,98.5],['会稽',30,120.58],['太原',37.87,112.55],['邺城',36.33,114.62],['江陵',30.33,112.2],['交趾',21.03,105.85],['上京',43.98,119.4],['会宁',45.47,126.98],['辽东',41.27,123.17]],
+XIU='角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸'.split(''),RAD=Math.PI/180;
+let ST,RC,SM,cur,t0,t,view,alt=false,timer=0,sv,svY,zoom=1;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+/* ---- 儒略日 → 历日 ---- */
+function cal(j){let z=Math.floor(j+.5),a=z;if(z>=2299161){const q=Math.floor((z-1867216.25)/36524.25);a=z+1+q-Math.floor(q/4)}const b=a+1524,c=Math.floor((b-122.1)/365.25),d=Math.floor(365.25*c),e=Math.floor((b-d)/30.6001),D=b-d-Math.floor(30.6001*e),m=e<14?e-1:e-13,y=m>2?c-4716:c-4715;return[y,m,D]}
+const yt=y=>y>0?y+' 年':'前 '+(1-y)+' 年',ds=j=>{const[y,m,d]=cal(j);return yt(y)+' '+m+' 月 '+d+' 日'};
+/* ---- 天文 ---- */
+const A=()=>window.Astronomy;
+function stars(jd){const y=Math.round((jd-2451545)/365.25/20)*20;if(sv&&svY===y)return sv;svY=y;return sv=ST.st.map(([ra,de,pa,pd])=>{const a=ra*RAD,d=de*RAD,ca=Math.cos(a),sa=Math.sin(a),cd=Math.cos(d),sd=Math.sin(d),p=pa*y/3.6e6*RAD,q=pd*y/3.6e6*RAD;let v=[cd*ca-sa*p-sd*ca*q,cd*sa+ca*p-sd*sa*q,sd+cd*q];const n=Math.hypot(...v);return v.map(x=>x/n)})}
+const mul=(M,v)=>[M[0][0]*v[0]+M[1][0]*v[1]+M[2][0]*v[2],M[0][1]*v[0]+M[1][1]*v[1]+M[2][1]*v[2],M[0][2]*v[0]+M[1][2]*v[1]+M[2][2]*v[2]],nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(a,b))))/RAD;
+function frame(jd){const a=A(),r=cur,s=SITE[r.s??0];a.SetDeltaTFunction(()=>r.dT||0);const T=a.MakeTime(jd-2451545),R=a.Rotation_EQJ_EQD(T).rot,lst=(a.SiderealTime(T)*15+s[2])*RAD,ph=s[1]*RAD,
+ S=stars(jd).map(v=>mul(R,v)),obs=[Math.cos(ph)*Math.cos(lst),Math.cos(ph)*Math.sin(lst),Math.sin(ph)].map(x=>x*6378.137/149597870.7),
+ mo=(r.mo&&(alt?r.mo[1]:r.mo[0]))||[0,0],raw=[];let geo;
+ const P=AB.map((b,i)=>{const g=a.GeoVector(b,T,true);let v=mul(R,[g.x,g.y,g.z]);if(i===6){const l=Math.hypot(...v),ra=Math.atan2(v[1],v[0])+mo[0]*RAD,de=Math.asin(v[2]/l)+mo[1]*RAD;v=[l*Math.cos(de)*Math.cos(ra),l*Math.cos(de)*Math.sin(ra),l*Math.sin(de)];geo=nrm(v)}if(i===6||i===0)v=v.map((x,k)=>x-obs[k]);raw[i]=Math.hypot(...v);return nrm(v)});
+ const hz=v=>{const x=v[0]*Math.cos(lst)+v[1]*Math.sin(lst),y=-v[0]*Math.sin(lst)+v[1]*Math.cos(lst),z=v[2];return[-x*Math.sin(ph)+z*Math.cos(ph),y,x*Math.cos(ph)+z*Math.sin(ph)]};/* 北 东 天 */
+ return{S,P,hz,raw,T,geo}}
+const EPS=jd=>(23.4393-.013*(jd-2451545)/36525)*RAD,ecl=(v,e)=>[Math.atan2(v[1]*Math.cos(e)+v[2]*Math.sin(e),v[0])/RAD,Math.asin(-v[1]*Math.sin(e)+v[2]*Math.cos(e))/RAD];
+const ra=v=>(Math.atan2(v[1],v[0])/RAD+360)%360;
+function xiu(v,F){const a=ra(v);let b=0,w=999;ST.det.forEach((h,i)=>{const d=(a-ra(F.S[h])+360)%360;if(d<w){w=d;b=i}});return XIU[b]}
+/* ---- 画布 ---- */
+const cv=$('cv'),cx=cv.getContext('2d');let W,H;
+function fit(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function label(s,x,y,c,f){cx.font=f||'13px "PingFang SC","Noto Sans SC",sans-serif';cx.lineWidth=3.5;cx.strokeStyle='rgba(10,38,54,.9)';cx.strokeText(s,x,y);cx.fillStyle=c||'#eef5f1';cx.fillText(s,x,y)}
+function disc(i,x,y,r,F){cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=BC[i];cx.fill();if(i===6){const s=F.P[0],m=F.P[6],k=(1-Math.cos(ang(s,m)*RAD))/2;cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();cx.fillStyle='rgba(10,38,54,.78)';cx.beginPath();cx.arc(x+(k*2*r)*(dot([-m[1],m[0],0],s)>0?-1:1),y,r,0,7);cx.fill();cx.restore();cx.strokeStyle='#f3f6ea';cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke()}}
+const tgStars=()=>(alt&&cur.fts)||cur.ts||[],focus=()=>((alt&&cur.fb)||cur.b).filter(b=>b>0||cur.y===0);
+function draw(){if(!cur||!ST||!A())return;fit();cx.fillStyle='#0a2636';cx.fillRect(0,0,W,H);const F=frame(t);cx.textAlign='center';cx.textBaseline='middle';
+ (view==='disc'?(alt&&cur.f&&cur.f[0]==='日月'?vLun:vDisc):view==='strip'?vStrip:vSky)(F);read(F)}
+function vSky(F){const near=view==='near',hs=F.S.map(F.hz),hp=F.P.map(F.hz);let c=[0,0,1],R,up=[1,0,0];
+ if(near){const fo=focus();let v=[0,0,0];if(tgStars().length)tgStars().forEach(i=>v=v.map((x,k)=>x+hs[i][k]));else fo.forEach(b=>v=v.map((x,k)=>x+hp[b][k]));c=nrm(v);if(cur.c===0||cur.c===1||alt)fo.forEach(b=>{if(ang(c,hp[b])<30)c=nrm(c.map((x,k)=>x*1.3+hp[b][k]))});up=[0,0,1];R=Math.min(W,H)/2/Math.tan(11*RAD/zoom)}else R=Math.min(W,H)/2-14;
+ const d0=dot(up,c),u=nrm(up.map((x,k)=>x-d0*c[k])),rt=near?[c[1]*u[2]-c[2]*u[1],c[2]*u[0]-c[0]*u[2],c[0]*u[1]-c[1]*u[0]]:[0,-1,0];
+ const pr=v=>{const z=dot(v,c);if(z<-.2)return null;const k=near?R*2/(1+z)/2:R*1/(1+z);return[W/2+dot(v,rt)*k,H/2-dot(v,u)*k]};
+ if(!near){cx.beginPath();cx.arc(W/2,H/2,R,0,7);cx.fillStyle='#123c50';cx.fill();cx.strokeStyle='#2d6179';cx.lineWidth=1.5;cx.stroke();cx.save();cx.beginPath();cx.arc(W/2,H/2,R,0,7);cx.clip()}
+ const ok=(p,h)=>p&&p[0]>-20&&p[0]<W+20&&p[1]>-20&&p[1]<H+20&&(near||h[2]>=-.02);
+ const T=new Set(tgStars());cx.lineWidth=1;const names=[];
+ for(const[n,seg]of ST.ln){let hit=false,sx=0,sy=0,k=0;for(const s of seg){cx.beginPath();let pen=false;for(const i of s){const p=pr(hs[i]);if(!ok(p,hs[i])){pen=false;continue}hit=hit||T.has(i);sx+=p[0];sy+=p[1];k++;pen?cx.lineTo(...p):cx.moveTo(...p);pen=true}cx.strokeStyle=s.some(i=>T.has(i))?'rgba(240,80,47,.95)':'rgba(130,176,186,.42)';cx.stroke()}if(k)names.push([n,sx/k,sy/k,hit])}
+ ST.st.forEach((s,i)=>{const p=pr(hs[i]);if(!ok(p,hs[i]))return;const m=s[4],r=Math.max(.7,(near?3.9:2.5)-m*(near?.58:.42));cx.beginPath();cx.arc(p[0],p[1],T.has(i)?Math.max(r,2.4):r,0,7);cx.fillStyle=T.has(i)?'#ffb7a3':'#eef5f1';cx.fill()});
+ for(const[n,x,y,h]of names)if(near||h)label(n,x,y+(near?-14:-12),h?'#ffb7a3':'rgba(169,200,205,.85)',(h?'700 15px ':'12px ')+'"Noto Serif SC","Songti SC",serif');
+ const fo=new Set(focus());F.P.forEach((v,i)=>{const p=pr(hp[i]);if(!ok(p,hp[i]))return;const k=near?1.5:1;disc(i,p[0],p[1],i===0||i===6?(near?R*2*.26*RAD/2+4:8):BR[i]*k,F);if(fo.has(i)){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.arc(p[0],p[1],(i===6||i===0?14:BR[i]*k+5),0,7);cx.stroke()}label(BO[i],p[0],p[1]+(near?24:18),fo.has(i)?'#fff':'#cfe0dd',(fo.has(i)?'700 15px ':'13px ')+'"PingFang SC","Noto Sans SC",sans-serif')});
+ if(near){/* 地平线 */cx.beginPath();let pen=false;for(let a=0;a<=360;a+=2){const p=pr([Math.cos(a*RAD),Math.sin(a*RAD),0]);if(!p||Math.abs(p[0])>4*W||Math.abs(p[1])>4*H){pen=false;continue}pen?cx.lineTo(...p):cx.moveTo(...p);pen=true}cx.strokeStyle='#cf921a';cx.lineWidth=2;cx.stroke();const cz=Math.asin(c[2])/RAD;if(cz<0)label('这片天此刻在地平线下',W/2,H-18,'#ffd48a','700 14px "PingFang SC",sans-serif')}
+ else{cx.restore();[['北',0],['东',90],['南',180],['西',270]].forEach(([s,a])=>label(s,W/2-Math.sin(a*RAD)*(R+1),H/2-Math.cos(a*RAD)*(R+1),'#ffd48a','700 14px "PingFang SC",sans-serif'))}
+ const so=Math.asin(hp[0][2])/RAD;if(so>-6)label(so>0?'太阳在天上，肉眼看不见星':'天还没黑透',W/2,18,'#ffd48a','700 14px "PingFang SC",sans-serif')}
+function vStrip(F){const e=EPS(t),pd=14,w=W-2*pd,T=tgStars();let c=0;if(T.length){let x=0,y=0;T.forEach(i=>{const l=ecl(F.S[i],e)[0]*RAD;x+=Math.cos(l);y+=Math.sin(l)});c=Math.atan2(y,x)/RAD}else c=ecl(F.P[focus()[0]||0],e)[0]+60;
+ const X=l=>pd+w/2-(((l-c+540)%360)-180)/360*w,ky=Math.min(H/46,9),Y0=H*.44,Y=b=>Y0-b*ky,yb=H-58,boxes=[];
+ const put=(tx,x,y,c,f,wd,dir)=>{let yy=y;for(let k=0;k<14&&boxes.some(q=>Math.abs(q[0]-x)<(q[2]+wd)/2&&Math.abs(q[1]-yy)<17);k++)yy+=17*dir;yy=Math.max(16,Math.min(yb-12,yy));boxes.push([x,yy,wd]);if(Math.abs(yy-y)>10){cx.strokeStyle='rgba(169,200,205,.5)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y-dir*6);cx.lineTo(x,yy-dir*9);cx.stroke()}label(tx,x,yy,c,f)};
+ cx.fillStyle='#123c50';cx.fillRect(0,Y(9),W,Y(-9)-Y(9));cx.strokeStyle='rgba(207,146,26,.55)';cx.setLineDash([4,5]);cx.beginPath();cx.moveTo(0,Y0);cx.lineTo(W,Y0);cx.stroke();cx.setLineDash([]);
+ ST.st.forEach((s,i)=>{if(s[4]>4.6)return;const q=ecl(F.S[i],e),y=Y(q[1]);if(y<0||y>yb-6)return;cx.beginPath();cx.arc(X(q[0]),y,Math.max(.6,2.3-s[4]*.37),0,7);cx.fillStyle='rgba(238,245,241,.75)';cx.fill()});
+ cx.strokeStyle='#2d6179';cx.lineWidth=1;const xs=ST.det.map(h=>X(ecl(F.S[h],e)[0]));cx.beginPath();cx.moveTo(pd,yb);cx.lineTo(W-pd,yb);cx.stroke();xs.forEach((x,i)=>{cx.beginPath();cx.moveTo(x,yb);cx.lineTo(x,yb+5);cx.stroke();let g=x-xs[(i+1)%28];if(g<0)g+=w;label(XIU[i],((x-g/2-pd+w)%w)+pd,yb+(i%2?27:14),'#a9c8cd','12px "Noto Serif SC","Songti SC",serif')});
+ const fo=focus(),PX=F.P.map(v=>{const q=ecl(v,e);return[X(q[0]),Y(q[1])]});PX.forEach(q=>boxes.push([q[0],q[1],18]));
+ if(T.length){const q=T.map(i=>ecl(F.S[i],e)),ax=q.map(z=>X(z[0])),ay=q.map(z=>Y(z[1])),x1=Math.min(...ax)-8,x2=Math.max(...ax)+8,y1=Math.max(Math.min(...ay)-8,34),y2=Math.min(Math.max(...ay)+8,yb-24);if(x2-x1<w*.5){cx.strokeStyle='#f0502f';cx.lineWidth=2.5;cx.strokeRect(x1,y1,x2-x1,y2-y1);boxes.push([(x1+x2)/2,(y1+y2)/2,x2-x1]);put('原文说在'+cur.tg,Math.min(W-70,Math.max(70,(x1+x2)/2)),y2+15,'#ffb7a3','700 15px "Noto Serif SC","Songti SC",serif',110,1)}}
+ const od=[...F.P.keys()].sort((a,b)=>fo.includes(b)-fo.includes(a));od.forEach(i=>{const[x,y]=PX[i],f=fo.includes(i);disc(i,x,y,i===0||i===6?8:BR[i]+.5,F);if(f){cx.strokeStyle='#fff';cx.lineWidth=1.8;cx.beginPath();cx.arc(x,y,12,0,7);cx.stroke()}const far=f&&cur.y===1&&cur.c>1&&!alt;put(far?BO[i]+'其实在这儿':BO[i],Math.min(W-(far?62:22),Math.max(far?62:22,x)),y-(f?24:19),f?'#fff':'#a9c8cd',(f?'700 15px ':'13px ')+'"PingFang SC","Noto Sans SC",sans-serif',far?112:30,-1)});
+ label('黄道一圈 360°，左为东',W/2,H-12,'#a9c8cd','12px "PingFang SC",sans-serif')}
+function vDisc(F){const s=F.P[0],m=F.P[6],rs=.2666/ (F.raw[0]),rm=.2725*6378.137/149597870.7/F.raw[6]/RAD,k=Math.min(W,H)*.24/rs,hs=F.hz(s),hm=F.hz(m),up=[0,0,1],d0=hs[2],u=nrm(up.map((x,i)=>x-d0*hs[i])),rt=[hs[1]*u[2]-hs[2]*u[1],hs[2]*u[0]-hs[0]*u[2],hs[0]*u[1]-hs[1]*u[0]],sep=ang(s,m),z=dot(hm,hs),dx=dot(hm,rt)/z/RAD,dy=dot(hm,u)/z/RAD,mg=Math.max(0,(rs+rm-sep)/(2*rs)),day=Math.max(0,Math.min(1,1-mg));
+ cx.fillStyle=`rgb(${10+34*day},${38+92*day},${54+116*day})`;cx.fillRect(0,0,W,H);const X=W/2,Y=H*.47;const g=cx.createRadialGradient(X,Y,rs*k*.9,X,Y,rs*k*1.7);g.addColorStop(0,'rgba(255,244,205,.75)');g.addColorStop(1,'rgba(255,244,205,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.beginPath();cx.arc(X,Y,rs*k,0,7);cx.fillStyle='#ffe9a8';cx.fill();cx.beginPath();cx.arc(X+dx*k,Y-dy*k,rm*k,0,7);cx.fillStyle='#0a2636';cx.fill();
+ const al=Math.asin(hs[2])/RAD;label(al<-.6?'太阳在地平线下，看不见':'太阳高度 '+Math.max(0,Math.round(al))+'°',W/2,H-20,'#fff','700 15px "PingFang SC",sans-serif');label(sep>rs+rm?'日月相距 '+sep.toFixed(1)+'°，没有食':'食分 '+Math.min(mg,9).toFixed(2),W/2,24,'#fff','700 17px "PingFang SC",sans-serif')}
+function vLun(F){const as=F.P[0].map(x=>-x),m=F.geo,ru=.72,rm=.2725*6378.137/149597870.7/F.raw[6]/RAD,k=Math.min(W,H)*.2/ru,ha=F.hz(as),hm=F.hz(m),d0=ha[2],u=nrm([0,0,1].map((x,i)=>x-d0*ha[i])),rt=[ha[1]*u[2]-ha[2]*u[1],ha[2]*u[0]-ha[0]*u[2],ha[0]*u[1]-ha[1]*u[0]],z=dot(hm,ha),dx=dot(hm,rt)/z/RAD,dy=dot(hm,u)/z/RAD,X=W/2,Y=H*.48,x=X+dx*k,y=Y-dy*k,mg=(ru+rm-Math.hypot(dx,dy))/(2*rm);
+ cx.beginPath();cx.arc(x,y,rm*k,0,7);cx.fillStyle='#f3f6ea';cx.fill();cx.save();cx.clip();cx.beginPath();cx.arc(X,Y,ru*k,0,7);cx.fillStyle='rgba(150,48,24,.9)';cx.fill();cx.restore();cx.setLineDash([5,6]);cx.strokeStyle='#a9c8cd';cx.lineWidth=1.3;cx.beginPath();cx.arc(X,Y,ru*k,0,7);cx.stroke();cx.setLineDash([]);
+ label('虚线圈是地球的影子',W/2,H-20,'#fff','700 14px "PingFang SC",sans-serif');label(mg>0?'月食，食分 '+mg.toFixed(2):'月亮还没进影子',W/2,24,'#fff','700 17px "PingFang SC",sans-serif')}
+/* ---- 文字 ---- */
+const hh=j=>{const s=SITE[cur.s??0],x=((j+.5+s[2]/360)%1+1)%1*24,h=Math.floor(x),m=Math.floor((x-h)*60);return h+':'+String(m).padStart(2,'0')};
+function read(F){const s=SITE[cur.s??0];$('now').textContent=s[0]+'　'+ds(t+s[2]/360)+'　当地 '+hh(t);const o=[];
+ if(cur.y===0){const q=ang(F.P[0],F.P[6]);o.push('此刻日月相距 '+q.toFixed(1)+'°')}else for(const b of focus()){let x=BO[b]+'在'+xiu(F.P[b],F)+'宿';if(cur.y===1&&tgStars().length){const d=Math.min(...tgStars().map(i=>ang(F.P[b],F.S[i])));x+='，离'+cur.tg+'最近的一颗星 '+d.toFixed(1)+'°'}o.push(x)}
+ if((cur.y===2||cur.y===3)&&cur.b.length>1)o.push('两者相距 '+ang(F.P[cur.b[0]],F.P[cur.b[1]]).toFixed(1)+'°');$('rd').textContent=o.join('；')+'。'}
+const what=r=>r.y===0?'日食':r.y===1?BO[r.b[0]]+(r.v||'')+(r.tg||''):r.y===4?r.b.map(b=>BO[b]).join('、')+'相聚':BO[r.b[0]]+'与'+BO[r.b[1]]+(r.v||'');
+function verdict(r){const s=r.s!=null?SITE[r.s][0]:'';switch(r.c){
+ case 0:return r.y===0?(r.cp!=null?`都城${SITE[r.cp][0]}看不到，${s}能看到，最大食分 ${r.mb[1]}`:`当天${s}能看到日食，最大食分 ${r.m}`)+'。'+(r.cr?'地球自转误差会影响都城能否看到，属临界。':''):r.y===4?`几颗行星挤在黄道 ${r.d}° 之内。`:r.d===0?'当晚就在这个范围里。':`当晚最近相距 ${r.d}°。`;
+ case 1:return r.y===0?'那天地球上确有日食，但从中国境内的代表城市都看不到。':'天象本身成立，但那几天它太靠近太阳，或者只在地平线下。';
+ case 2:{const k=r.f[0];if(k==='日月')return`那天没有日食，那天夜里${s}倒有月食（食分 ${r.fm}）：“日”应作“月”。`;if(k==='脱字')return`行星当晚不在那里，在那里的是月亮，相距 ${r.fd}°。这条省了主语，疑脱“月”字。`;if(k==='整段')return`这一段从太安三年到皇兴二年整体早写了一年。往后挪一年，落在 ${ds(r.fj)} 前后，就对上了。`;
+  return`按原文日期对不上；把${k} ${r.f[1]}，就对上了`+(r.nf>1?`（共有 ${r.nf} 种一字改法能对上，越多越可能是碰巧）`:'')+(k==='星名'?'。':`，对应 ${ds(r.fj)}。`)}
+ case 3:return(r.y===0?'那天前后没有任何日食':r.y===4&&r.d!=null?`这几颗星最挤的时候也散在 ${r.d}° 里`:r.d!=null?`那${r.p==='d'?'几天':'段时间'}最近也差 ${r.d}°`:'日期与月份不合，整月也没有')+'，改一个字也对不上。这不等于伪造，也可能错了两处以上。';
+ default:return'原因：'+(r.w||'证据不足')+(r.d?`（最近相距 ${r.d}°）`:'')+'。'}}
+function open(i,scroll){const r=RC[i];if(!r)return;stop();cur=r;alt=false;zoom=1;t0=t=r.t??(r.j||2451545);
+ $('ver').querySelector('.k').className='k k'+r.c;$('ver').querySelector('.k').textContent=KZ[r.c];$('vt').textContent=CL[r.c]+'：'+what(r);$('vd').textContent=(r.dt||'')+(r.j?'，'+(r.p==='s'||r.p==='y'?yt(cal((r.j+(r.k||r.j))/2)[0]):r.k?ds(r.j)+' 起':ds(r.j)):'');
+ $('qt').innerHTML='“'+esc(r.q)+'”<small>'+esc('《'+r.bk+'》　'+r.lo)+(r.o?'<br>又见：'+r.o.map(o=>esc(o[0].split('/')[0]+' “'+o[1]+'”')).join('；'):'')+'</small>';
+ $('ex').textContent=verdict(r)+(r.n?'　附注：'+r.n:'');
+ const vs=r.y===0?[['disc','日面'],['strip','黄道一圈'],['sky','全天']]:[['near','近看'],['sky','全天'],['strip','黄道一圈']];view=r.y===0?(r.c===3||r.c===2?'strip':'disc'):(r.c===0||r.c===1||r.c===4)&&!(r.d>25)?'near':'strip';
+ $('views').innerHTML=vs.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===view}">${n}</button>`).join('')+(r.y?'<button data-z="1.5" aria-label="放大">＋</button><button data-z="0.67" aria-label="缩小">－</button>':'');
+ $('which').hidden=!r.ft;if(r.ft)$('which').innerHTML='<button data-w="0" aria-pressed="true">按原文日期</button><button data-w="1" aria-pressed="false">改字后</button>';
+ $('play').textContent=PL();span();const dead=r.j==null;$('ctl').hidden=dead;if(dead){fit();cx.fillStyle='#0a2636';cx.fillRect(0,0,W,H);cx.textAlign='center';label('这条没有能换算的日期，无法重演',W/2,H/2,'#eef5f1','700 16px "PingFang SC",sans-serif');$('rd').textContent=''}else draw();
+ try{history.replaceState(null,'','#r'+i)}catch{}if(scroll)$('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function span(){const e=cur.y===0;$('tm').min=e?-180:-720;$('tm').max=e?180:720;$('tm').step=e?2:5;$('tm').value=0}
+function setV(v){view=v;$('views').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));draw()}
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)setV(b.dataset.v);else{zoom=Math.max(.4,Math.min(5,zoom*b.dataset.z));if(view!=='near')setV('near');else draw()}};
+$('which').onclick=e=>{const b=e.target.closest('button');if(!b)return;alt=b.dataset.w==='1';$('which').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));t0=t=alt?cur.ft:cur.t;$('tm').value=0;setV(alt?(cur.y===0?'disc':'near'):'strip')};
+const PL=()=>cur&&cur.y===0?'放一遍':'连放 60 天';$('tm').oninput=e=>{t=t0+ +e.target.value/1440;draw()};
+const step=d=>{t0+=d;t+=d;draw()};$('dm').onclick=()=>step(-1);$('dp').onclick=()=>step(1);$('rst').onclick=()=>{stop();t0=t=alt?cur.ft:cur.t;$('tm').value=0;draw()};
+function stop(){if(timer){clearInterval(timer);timer=0;$('play').setAttribute('aria-pressed','false');$('play').textContent=PL()}}
+$('play').onclick=()=>{if(timer)return stop();$('play').setAttribute('aria-pressed','true');$('play').textContent='停';let n=0;if(cur.y===0){let m=-120;timer=setInterval(()=>{$('tm').value=m;t=t0+m/1440;draw();if((m+=4)>120){stop();$('rst').click()}},90);return}const b=t0;t0=b-30;t+=-30;if(cur.y===1&&view==='sky')setV('near');timer=setInterval(()=>{step(.9973);if(++n>=60){stop();$('rst').click()}},110)};
+/* ---- 时间轴与列表 ---- */
+const B0=-750,NB=48,bin=r=>Math.floor((cal(r.j)[0]-B0)/50);let on=[1,1,1,1,1],pb=-1,pct=false,lim=40;
+function pass(r,noBin){return on[r.c]&&(!$('fb').value||r.bk===$('fb').value)&&($('fy').value===''||r.y===+$('fy').value)&&(noBin||pb<0||(r.j!=null&&bin(r)===pb))&&(!$('fs').value.trim()||(r.q+r.dt+(r.tg||'')+(r.n||'')+r.bk).includes($('fs').value.trim()))}
+function bars(){const N=[0,1].map(()=>Array.from({length:NB},()=>[0,0,0,0,0]));for(const r of RC)if(r.j!=null&&pass(r,true)){const b=bin(r);if(b>=0&&b<NB)N[r.y?1:0][b][r.c]++}
+ [0,1].forEach(k=>{const s=$('b'+k),w=s.clientWidth,h=150,pl=34,pb2=22,iw=(w-pl-4)/NB,mx=pct?1:Math.max(1,...N[k].map(a=>a.reduce((x,y)=>x+y,0)));let o='';for(const f of[.5,1]){const y=(h-pb2)*(1-f)+4;o+=`<line x1="${pl}" x2="${w}" y1="${y}" y2="${y}" stroke="#2d6179"/><text x="${pl-6}" y="${y+4}" fill="#a9c8cd" font-size="12" text-anchor="end">${pct?f*100+'%':Math.round(mx*f)}</text>`}
+ N[k].forEach((a,i)=>{const S=a.reduce((x,y)=>x+y,0);let y=h-pb2;const sc=(h-pb2-4)/(pct?(S||1):mx);if(i===pb)o+=`<rect x="${pl+i*iw}" y="4" width="${iw}" height="${h-pb2-4}" fill="rgba(233,241,234,.2)"/>`;[0,1,2,3,4].forEach(c=>{const q=a[c]*sc;if(q>0){y-=q;o+=`<rect x="${(pl+i*iw+1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1.5,iw-2).toFixed(1)}" height="${Math.max(.6,q-(q>3?1:0)).toFixed(1)}" fill="${COL[c]}"/>`}})});
+ for(const y of[-500,0,500,1000,1500])o+=`<text x="${pl+(y-B0)/50*iw}" y="${h-4}" fill="#a9c8cd" font-size="12" text-anchor="middle">${y<0?'前'+-y:y===0?'公元':y}</text>`;
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=o;s.onclick=e=>{const x=e.clientX-s.getBoundingClientRect().left,i=Math.floor((x-pl)/iw);if(i>=0&&i<NB){pb=pb===i?-1:i;lim=40;upd()}}})}
+function upd(){bars();const y=B0+pb*50;$('pick').textContent=pb<0?'全部年代':(y<0?'前 '+-y:y)+' 至 '+(y+50<0?'前 '+-(y+50):y+50)+' 年';$('all').hidden=pb<0;const L=RC.filter(r=>pass(r));$('cnt').textContent='符合条件的有 '+L.length+' 件';
+ $('ls').innerHTML=L.slice(0,lim).map(r=>`<li><button data-i="${r.i}"><span class="k k${r.c}" title="${CL[r.c]}">${KZ[r.c]}</span><span><span class="t">${esc(r.q)}</span><br><span class="sm mut">${r.j!=null?ds(r.j)+'　':''}${esc(r.dt)}　《${esc(r.bk)}》</span></span></button></li>`).join('');$('more').hidden=L.length<=lim}
+$('ls').onclick=e=>{const b=e.target.closest('[data-i]');if(b)open(+b.dataset.i,true)};$('more').onclick=()=>{lim+=40;upd()};$('all').onclick=()=>{pb=-1;upd()};
+['fb','fy'].forEach(i=>$(i).onchange=()=>{lim=40;upd()});let db;$('fs').oninput=()=>{clearTimeout(db);db=setTimeout(()=>{lim=40;upd()},200)};
+$('mn').onclick=()=>{pct=false;$('mn').setAttribute('aria-pressed','true');$('mp').setAttribute('aria-pressed','false');bars()};$('mp').onclick=()=>{pct=true;$('mp').setAttribute('aria-pressed','true');$('mn').setAttribute('aria-pressed','false');bars()};
+$('leg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c;on[c]=on[c]?0:1;if(!on.some(Boolean))on=[1,1,1,1,1];leg();lim=40;upd()};
+function leg(){const n=[0,0,0,0,0];RC.forEach(r=>n[r.c]++);$('leg').innerHTML=CL.map((s,c)=>`<button data-c="${c}" aria-pressed="${!!on[c]}"><span class="k k${c}">${KZ[c]}</span>${s} ${n[c]}</button>`).join('')}
+/* ---- 载入 ---- */
+async function get(u,cb){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);if(!r.body)return r.json();const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;cb&&cb(n)}return JSON.parse(await new Blob(ch).text())}
+const row=(n,a,b,ta,tb,k)=>`<div><span class="n">${esc(n)}</span><span class="bx"><i class="${k||''}" style="width:${a}%"></i><i class="r" style="width:${b}%"></i></span><b>${esc(ta)}<br><span class="mut">${esc(tb)}</span></b></div>`;
+(async()=>{try{
+ const[a,b,c]=await Promise.all([get('stars.json'),get('records.json',n=>{if(!RC)$('vt').textContent='正在载入记录…… '+(n/1e6).toFixed(1)+' MB'}),get('summary.json')]);ST=a;RC=b;SM=c;
+ $('lead').textContent=SM.lead;$('fb').innerHTML='<option value="">全部史书</option>'+[...new Set(RC.map(r=>r.bk))].map(x=>`<option>${esc(x)}</option>`).join('');
+ $('st').innerHTML=SM.stories.map(s=>`<button data-i="${s.i}"><b>${esc(s.t)}</b><span class="sm mut">${esc(s.d)}</span></button>`).join('');$('st').onclick=e=>{const b=e.target.closest('[data-i]');if(b)open(+b.dataset.i,true)};
+ $('s1').innerHTML='<h2>'+esc(SM.s1.h)+'</h2><p>'+esc(SM.s1.p)+'</p><div class="cmp">'+SM.s1.rows.map(r=>row(...r)).join('')+'</div><p class="sm mut">'+esc(SM.s1.f)+'</p>';
+ $('s2').innerHTML='<h2>'+esc(SM.s2.h)+'</h2><p>'+esc(SM.s2.p)+'</p><div class="cmp">'+SM.s2.rows.map(r=>row(...r,'d')).join('')+'</div><p class="sm mut">'+esc(SM.s2.f)+'</p>';
+ $('how').innerHTML=SM.how.map((s,c)=>`<p class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="k k${c}">${KZ[c]}</span><span><b>${CL[c]}</b>　${esc(s)}</span></p>`).join('');$('src').textContent=SM.src;
+ leg();upd();const h=/^#r(\d+)$/.exec(location.hash);open(h&&RC[+h[1]]?+h[1]:SM.first,false);
+ const go=()=>{const h=/^#r(\d+)$/.exec(location.hash);if(h&&RC[+h[1]]&&cur.i!==+h[1])open(+h[1],true)};addEventListener('hashchange',go);
+ if(document.fonts)document.fonts.ready.then(()=>cur.j!=null&&draw());let rw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==rw){rw=innerWidth;bars();if(cur.j!=null)draw()}});ro.observe(document.body);
+}catch(e){$('vt').textContent='载入失败，请刷新重试';$('vd').textContent=String(e.message||e)}})();
+}
+</script></body></html>

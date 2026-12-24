@@ -1,0 +1,6 @@
+external/
+__pycache__/
+data/*.npy
+data/*.npz
+work/*.png
+.DS_Store

@@ -1,0 +1,4 @@
+pyswisseph==2.10.3.2
+numpy
+scipy
+playwright  # 只有 src/shot.py 截图要用
